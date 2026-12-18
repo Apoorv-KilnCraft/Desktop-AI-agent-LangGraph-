@@ -1,0 +1,242 @@
+# ===========================
+# .env example (v0.67.73.234b)
+# ===========================
+#
+# ВНИМАНИЕ:
+# - Переименуйте этот файл в .env для использования.
+# - Не коммитьте реальный .env с ключами в репозиторий.
+#
+
+# ===========================
+# 1) Провайдеры LLM (Обязательно)
+# ===========================
+
+# Выбор провайдера: gemini, openai или anthropic
+PROVIDER=gemini
+
+# --- Google Gemini ---
+GEMINI_API_KEY=AIzaSyREPLACE_WITH_YOUR_KEY
+GEMINI_MODEL=gemini-1.5-flash
+# Включает provider-side reasoning/thinking для поддерживаемых моделей.
+ENABLE_MODEL_REASONING=true
+# Gemini thinking budget применяется к gemini-2.5* / gemini-3*.
+GEMINI_THINKING_BUDGET=4096
+
+# --- Anthropic ---
+# ANTHROPIC_API_KEY=sk-ant-REPLACE_WITH_YOUR_KEY
+# ANTHROPIC_MODEL=claude-sonnet-4-5-20250929
+# ANTHROPIC_BASE_URL=https://api.anthropic.com
+# NOTE: Do NOT include /v1 — the Anthropic SDK appends /v1/messages automatically.
+# ANTHROPIC_MAX_TOKENS=8192
+# Claude 4.6+ uses adaptive thinking; effort is low, medium, high, max
+# (supported Claude 4.7+/5 models additionally offer xhigh). Use adaptive to omit explicit effort.
+# ANTHROPIC_REASONING=high
+# Fixed-budget thinking for Claude 4.5; Opus 4.5 combines it with low, medium, or high effort.
+# ANTHROPIC_THINKING_BUDGET=4096
+# Prompt caching for agent calls (5m TTL): auto = direct Claude API only;
+# on = also opt in for a compatible Claude proxy; off = disable.
+# Summarization calls stay uncached. Cache writes can cost extra if never reused.
+# ANTHROPIC_PROMPT_CACHING=auto
+
+# --- OpenAI / Compatible (OpenRouter, LocalLLM, etc.) ---
+# OPENAI_API_KEY=sk-REPLACE_WITH_YOUR_KEY
+# OPENAI_MODEL=gpt-4o
+# OPENAI_BASE_URL=https://api.openai.com/v1
+# Профиль HTTP-заголовков OpenCode для запросов к провайдеру.
+# Имя/путь файла можно переопределить (относительно корня проекта или .exe, либо абсолютный путь).
+HEADERS_FILE=headers_opencode.json
+# API mode: chat (/v1/chat/completions) or responses (/v1/responses).
+# "chat" is the default and works with all OpenAI-compatible providers.
+# "responses" enables the OpenAI Responses API (gpt-5, o-series reasoning, etc.).
+# When unset, LangChain auto-detects based on model and payload.
+LLM_API_MODE=chat
+# OpenAI-compatible reasoning effort: none, minimal, low, medium, high, xhigh.
+# Для кастомных base_url отправляется через extra_body.reasoning без OpenAI summary.
+MODEL_REASONING_EFFORT=medium
+# Для OpenRouter:
+# замените OPENAI_BASE_URL выше на https://openrouter.ai/api/v1
+# замените OPENAI_MODEL выше на deepseek/deepseek-r1
+# Registry для provider-specific reasoning kwargs OpenAI-compatible агрегаторов.
+# Обычно менять не нужно.
+# PROVIDER_REGISTRY_PATH=provider_registry.json
+
+# ID активного профиля модели (для ротации API ключей).
+# Не обязательна: при отсутствии приложение работает в legacy-режиме (один ключ из .env).
+# Если файл профилей (MODEL_PROFILE_CONFIG_PATH) уже содержит активный профиль,
+# он будет подхвачен из store автоматически даже без указания этой переменной.
+# ACTIVE_MODEL_PROFILE_ID=my_profile_id
+
+# ===========================
+# 2) Основные настройки агента
+# ===========================
+# Sampling (temperature) не настраивается: агент всегда использует
+# значение по умолчанию от провайдера/модели.
+MAX_LOOPS=50
+# Optional: перезаписать настройки per-tool loop guard.
+# Если оставить пустыми, значения вычисляются от MAX_LOOPS:
+# mutating = max(6, min(24, MAX_LOOPS))
+# readonly = max(12, min(40, MAX_LOOPS * 2))
+# window = max(10, min(60, MAX_LOOPS))
+# TOOL_LOOP_LIMIT_MUTATING=5
+# TOOL_LOOP_LIMIT_READONLY=12
+# TOOL_LOOP_WINDOW=50
+# Путь к файлу с ролью и предпочтениями относительно корня проекта, например prompt_dev.txt
+PROMPT_PATH=prompt.txt
+# Backing store for durable graph checkpoints: sqlite | memory
+CHECKPOINT_BACKEND=sqlite
+# Local durable checkpoint DB used by default for CLI mode
+CHECKPOINT_SQLITE_PATH=.agent_state/checkpoints.sqlite
+# Active session snapshot for automatic resume.
+# Sidebar index (.agent_state/session_index.json) хранится автоматически рядом.
+SESSION_STATE_PATH=.agent_state/session.json
+# Путь к файлу конфигурации профилей моделей (для ротации API ключей).
+MODEL_PROFILE_CONFIG_PATH=.agent_state/config.json
+# JSONL run logs directory
+RUN_LOG_DIR=logs/runs
+# Проверки инвариантов состояния графа (лог INVARIANT VIOLATION) и режим "debug" в панели Config.
+# Уровень логирования НЕ меняет — для подробных логов используйте LOG_LEVEL=DEBUG.
+DEBUG=false
+# Настройки логирования
+# LOG_LEVEL: уровень детализации логов (DEBUG — максимально подробно, INFO — стандарт, WARNING/ERROR — только проблемы)
+# LOG_LEVEL=INFO
+# LOG_FILE: путь к файлу лога (по умолчанию logs/agent.log)
+# LOG_FILE=logs/agent.log
+# Подробный отдельный лог reasoning/thinking stream в logs/reasoning_debug.log.
+# Включайте только для диагностики провайдеров/агрегаторов.
+# DEBUG_REASONING_STREAM=false
+# Строгий режим (LLM меньше фантазирует, но менее креативна)
+# STRICT_MODE=false
+# Legacy-флаг отображения reasoning. Runtime выставляет false автоматически.
+SHOW_MODEL_THOUGHTS=false
+
+# ===========================
+# 3) Подсистемы и Инструменты
+# ===========================
+# Разрешить модели использовать инструменты (Function Calling)
+MODEL_SUPPORTS_TOOLS=true
+
+# Поиск в интернете (требует TAVILY_API_KEY)
+ENABLE_SEARCH_TOOLS=true
+TAVILY_API_KEY=tvly-REPLACE_WITH_YOUR_KEY
+
+# Работа с файловой системой (чтение, запись, редактирование)
+ENABLE_FILESYSTEM_TOOLS=true
+
+# Agent Skills: регистрировать инструмент read_skills и добавлять блок
+# <available_skills> в системный промпт (по умолчанию true).
+ENABLE_SKILLS_TOOL=true
+# Директория со скиллами (папки с SKILL.md). Относительный путь резолвится
+# от каталога установки агента (рядом с .exe в Windows-сборке).
+SKILLS_DIR=skills
+
+# Shell / Терминал (выполнение команд cmd/bash).
+# ВНИМАНИЕ: Дает модели доступ к выполнению любых команд. Используйте с осторожностью.
+ENABLE_SHELL_TOOL=false
+# Верхняя граница таймаута cli_exec в миллисекундах: значение timeout в вызове,
+# превышающее границу, обрезается (по умолчанию 600000 — как в Bash tool ZCode).
+# CLI_EXEC_MAX_TIMEOUT_MS=600000
+# Каталог для сохранения ПОЛНОГО вывода больших shell-команд. По умолчанию
+# .agent_state/cli_exec внутри рабочей директории; путь вне рабочей директории
+# игнорируется, потому что модель может читать файлы только внутри неё.
+# CLI_EXEC_RESULTS_DIR=.agent_state/cli_exec
+# Предел символов в одном сохранённом файле вывода cli_exec (по умолчанию 5000000).
+# Старые файлы автоматически удаляются, остаются 20 последних.
+# CLI_EXEC_MAX_PERSISTED_CHARS=5000000
+# Stream/runtime caps (защита от роста памяти в длинных стримах)
+# STREAM_TEXT_MAX_CHARS=120000
+# STREAM_EVENTS_MAX=400
+# STREAM_TOOL_BUFFER_MAX=128
+# Self-correction retries after tool/protocol failures.
+# 0 disables automatic self-correction, positive values set the retry ceiling.
+# SELF_CORRECTION_RETRY_LIMIT=8
+# Diagnostic fallback for broken providers that emit textual markers like
+# call:read_file{...}<tool_call|> instead of structured tool_calls.
+# Keep disabled unless you are debugging a specific model/provider.
+# ENABLE_TEXT_TOOL_CALL_RECOVERY=false
+# Require interactive approval before mutating/destructive tools execute
+ENABLE_APPROVALS=true
+
+# ===========================
+# 4) Лимиты и Безопасность
+# ===========================
+# Максимум одновременно выполняемых tool calls в одном batch (целое >= 1).
+# 1 отключает параллельность; внутренние подзапросы инструментов не учитываются.
+MAX_PARALLEL_TOOL_CALLS=4
+
+# Общий лимит вывода инструментов в символах. Для локального read_file действует MAX_READ_CHARS.
+MAX_TOOL_OUTPUT=15000
+
+# Бюджет одного read_file в символах, общий для всех запрошенных диапазонов.
+# 0 включает авторасчёт с учётом MAX_TOOL_OUTPUT и SESSION_SIZE.
+# Укажите значение MAX_TOOL_OUTPUT здесь, чтобы сохранить прежний лимит чтения.
+MAX_READ_CHARS=0
+
+# Лимит вывода, собираемого до сжатия или финального сокращения.
+# Эффективное значение не может быть меньше MAX_TOOL_OUTPUT.
+MAX_RAW_TOOL_OUTPUT=100000
+
+# Семантически сжимать слишком большой вывод shell, web-, listing- и MCP-инструментов
+# через Headroom ContentRouter: тип содержимого (лог, поисковая выдача, JSON-массив,
+# табличные данные, текст) определяется автоматически, отдельных параметров в mcp.json
+# не нужно. Файловые инструменты никогда не сжимаются.
+# Логи, которые роутер сжал недостаточно, дополнительно проходят через LogCompressor
+# с лимитами, посчитанными от MAX_TOOL_OUTPUT: чем больше бюджет, тем больше ошибок,
+# предупреждений и стеков сохраняется. Результат, доносящий меньше диагностики, чем
+# структурное сокращение, отклоняется.
+# При отключении или недоступности Headroom применяется структурное сокращение.
+ENABLE_HEADROOM_COMPRESSION=true
+
+# Максимальный размер контента одного поискового подзапроса (символов).
+# Обычно больше, чем MAX_TOOL_OUTPUT, чтобы захватывать длинные статьи.
+MAX_SEARCH_CHARS=20000
+
+# Максимальный размер файла для чтения/записи.
+# Число без суффикса трактуется как байты.
+# Для удобства лучше указывать явные единицы: 4MB, 300MiB, 1GiB.
+MAX_FILE_SIZE=300MiB
+
+# Максимальное количество строк при чтении файла (защита от чтения логов на 1млн строк).
+MAX_READ_LINES=2000
+
+# Максимальное количество фоновых процессов cli_exec(background=true).
+MAX_BACKGROUND_PROCESSES=5
+
+# ===========================
+# 5) Память и Сеть
+# ===========================
+# Порог для estimate_tokens(messages), после которого агент начинает рассматривать
+# суммаризацию истории.
+# Как считается estimate_tokens:
+# - tiktoken выбирает кодировку OpenAI-модели; для неизвестных моделей — cl100k_base;
+# - если токенизатор недоступен или дал ошибку: примерно один токен на 3 символа.
+# Это локальная оценка, для других провайдеров она остаётся приблизительной.
+# Системные инструкции и схемы активных инструментов подсчитываются отдельно.
+# SUMMARY_RESERVED_TOKENS — дополнительный запас на служебную обвязку провайдера.
+# Значение 0 отключает только запас, но не подсчёт инструкций и инструментов.
+# Дополнительно есть "мягкая зона": чуть выше порога суммаризация может быть отложена,
+# если сжимать пока почти нечего или в истории слишком мало human-turns.
+SESSION_SIZE=50000
+SUMMARY_RESERVED_TOKENS=256
+
+# Сколько последних сообщений оставлять "сырыми" (без сжатия) при суммаризации.
+# Для рабочих чатов обычно хватает 4-6.
+SUMMARY_KEEP_LAST=4
+
+# Настройки повторных попыток для сетевых запросов (Search, Fetch).
+MAX_RETRIES=3
+RETRY_DELAY=2
+
+# ===========================
+# 6) GUI
+# ===========================
+# Сколько сообщений (turns) GUI подгружает за один раз при прокрутке длинной
+# истории чата. По умолчанию 10; допустимый диапазон 1-200.
+# HISTORY_BATCH_SIZE=10
+
+# ===========================
+# 7) MCP (Model Context Protocol)
+# ===========================
+# Путь к конфигурации MCP серверов
+MCP_CONFIG_PATH=mcp.json
+# Таймаут подключения и чтения списка инструментов MCP для каждого сервера (секунды)
+MCP_STARTUP_TIMEOUT_SECONDS=30
