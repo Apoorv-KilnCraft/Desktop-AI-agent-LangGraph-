@@ -1,0 +1,352 @@
+{
+  "schema_version": 2,
+  "data_version": 4,
+  "verified_on": "2026-09-12",
+  "verification_basis": "Same provider facts as provider_registry.json (schema_version 1, data_version 6) except the Fireworks AI entry, which was re-verified against docs.fireworks.ai on 2026-10-12 (ollama_fireworks split into ollama and fireworks), and the MiniMax entry, added and verified against platform.minimax.io on 2026-10-12. The MiniMax-M4 rule was checked against platform.minimax.io/docs/api-reference/text-openai-api on 2026-12-10. All other provider behavior was not re-verified.",
+  "providers": [
+    {
+      "id": "openai",
+      "hosts": ["api.openai.com", "api.ashna.ai", "tooken.club", "anymodel.org", "api.drakezakuru.com", "api.xingchiapi.com", "turborouter.us.ci", "sub.omniai.cc", "openminds.one"],
+      "rules": [
+        {
+          "models": { "prefix": ["gpt-6"] },
+          "param": "reasoning.effort",
+          "values": { "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "notes": "OpenAI Responses API. GPT-6 supports reasoning.effort=low|medium|high|xhigh|max. none/minimal are not supported and are silently skipped."
+        },
+        {
+          "models": { "prefix": ["gpt-5.6"] },
+          "param": "reasoning.effort",
+          "values": { "none": "none", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "notes": "OpenAI Responses API. GPT-5.6 (Sol/Terra/Luna) supports reasoning.effort=none|low|medium|high|xhigh|max."
+        },
+        {
+          "models": { "prefix": ["gpt-5"] },
+          "param": "reasoning.effort",
+          "values": { "none": "none", "minimal": "minimal", "low": "low", "medium": "medium", "high": "high" },
+          "extra": { "reasoning.summary": "auto" },
+          "notes": "OpenAI Responses API. Generic GPT-5-family fallback for models not matched by a more specific rule above (GPT-5.6 is handled separately). xhigh/max are not supported by this rule."
+        },
+        {
+          "models": { "prefix": ["o1", "o3", "o4"] },
+          "param": "reasoning.effort",
+          "values": { "none": "none", "minimal": "minimal", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "extra": { "reasoning.summary": "auto" },
+          "notes": "OpenAI Responses API. Generic o-series (o1/o3/o4) fallback retained from the source registry; exact model-level support can differ."
+        }
+      ]
+    },
+    {
+      "id": "agentrouter_org",
+      "hosts": ["agentrouter.org", "tokenbom.com"],
+      "rules": [
+        {
+          "models": { "prefix": ["gpt-6"] },
+          "param": "reasoning.effort",
+          "values": { "none": "low", "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "notes": "AgentRouter /v1/responses for GPT-6 models. Uses Responses API reasoning.effort with low|medium|high|xhigh|max. none/minimal are normalized to low."
+        },
+        {
+          "models": { "contains": ["glm-5", "deepseek-v4"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "high", "high": "high", "xhigh": "max", "max": "max" },
+          "notes": "AgentRouter Chat Completions for GLM-5 and DeepSeek-V4 models on agentrouter.org. Uses top-level reasoning_effort=low|high|max."
+        }
+      ]
+    },
+    {
+      "id": "agentrouter_compatible",
+      "hosts": ["apimaster.ai", "true-sota.com", "tokenbom.com"],
+      "rules": [
+        {
+          "param": "reasoning_effort",
+          "values": { "low": "low", "medium": "medium", "high": "high", "xhigh": "high" },
+          "notes": "AgentRouter-compatible Chat Completions provider rule for apimaster.ai, true-sota.com and tokenbom.com — a different host set from agentrouter.org above, despite the similar name. Uses top-level reasoning_effort."
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "hosts": ["api.deepseek.com", "tokenharbor.ai", "api.reformboss.com", "api.refuseless.com"],
+      "rules": [
+        {
+          "models": { "contains": ["deepseek-v4-flash", "deepseek-flash", "deepseek-v4-pro", "deepseek-v4-flash-vision-exp"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "high", "high": "high", "xhigh": "high", "max": "max" },
+          "extra": { "extra_body.thinking.type": "enabled" },
+          "notes": "DeepSeek V4 official API. Chat Completions uses reasoning_effort=low|high|max; medium and xhigh are normalized to high. Thinking is enabled via extra_body.thinking.type."
+        }
+      ]
+    },
+    {
+      "id": "moonshot",
+      "hosts": ["api.moonshot.ai", "api.moonshot.cn", "api.artbloom.tech", "api.reformboss.com", "justbash-api.annenkov.me"],
+      "rules": [
+        {
+          "models": { "prefix": ["kimi-k3"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "high", "high": "high", "xhigh": "max", "max": "max" },
+          "notes": "Moonshot Kimi K3. Thinking is always enabled; reasoning_effort accepts low|high|max."
+        },
+        {
+          "models": { "prefix": ["kimi-k2.6", "kimi-k2.5"] },
+          "mode": "toggle",
+          "param": "extra_body.thinking.type",
+          "toggle": { "on": "enabled", "off": "disabled" },
+          "notes": "Moonshot Kimi K2.6/K2.5 native thinking toggle via extra_body.thinking.type=enabled|disabled. These models do not use reasoning_effort."
+        }
+      ]
+    },
+    {
+      "id": "dashscope",
+      "hosts": ["dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "dashscope-us.aliyuncs.com"],
+      "rules": [
+        {
+          "models": { "contains": ["qwen3.8-max", "qwen3.8-max-0902", "qwen3.8-flash"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "xhigh", "xhigh": "xhigh", "max": "xhigh" },
+          "extra": { "extra_body.enable_thinking": true },
+          "notes": "Alibaba Cloud DashScope Qwen3.8 reasoning rule. reasoning_effort supports low|medium|xhigh; enable_thinking must be enabled. Official docs also support thinking_budget as an alternative, not represented here."
+        },
+        {
+          "models": { "contains": ["qwen3", "qwen-plus", "qwen-turbo", "qwen-max"] },
+          "mode": "toggle",
+          "param": "extra_body.enable_thinking",
+          "toggle": { "on": true, "off": false },
+          "notes": "Alibaba Cloud DashScope generic hybrid-thinking Qwen models. Uses extra_body.enable_thinking as a boolean toggle. Do not assume reasoning_effort except for the explicitly listed Qwen3.8 models above."
+        }
+      ]
+    },
+    {
+      "id": "zhipu",
+      "hosts": ["open.bigmodel.cn", "api.z.ai", "api.reformboss.com"],
+      "rules": [
+        {
+          "models": { "contains": ["glm-5.3", "glm-5.3-flash"] },
+          "param": "reasoning_effort",
+          "values": { "low": "low", "high": "high", "max": "max" },
+          "extra": { "extra_body.thinking.type": "enabled" },
+          "notes": "Z.AI official GLM-5.3/GLM-5.3-FLASH rule. reasoning_effort accepts only low|high|max; thinking must remain enabled (disabled is rejected)."
+        },
+        {
+          "models": { "prefix": ["glm-5.2"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "none", "low": "high", "medium": "high", "high": "high", "xhigh": "max", "max": "max" },
+          "extra": { "extra_body.thinking.type": "enabled" },
+          "notes": "Z.AI official GLM-5.2 rule. none/minimal stop thinking, low/medium/high are normalized to high, xhigh is normalized to max."
+        },
+        {
+          "models": { "contains": ["glm-5.1", "glm-5", "glm-4.7", "glm-4.6", "glm-4.5", "glm-4.5v"] },
+          "mode": "toggle",
+          "param": "extra_body.thinking.type",
+          "toggle": { "on": "enabled", "off": "disabled" },
+          "notes": "Z.AI official GLM thinking-family toggle for GLM-5.1/5/4.7/4.6/4.5 and GLM-4.5V. reasoning_effort is not assumed for these models."
+        }
+      ]
+    },
+    {
+      "id": "minimax",
+      "hosts": ["api.minimax.io", "api.minimaxi.com"],
+      "rules": [
+        {
+          "models": { "exact": ["minimax-m4"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "notes": "MiniMax official OpenAI-compatible Chat Completions, MiniMax-M4. Top-level reasoning_effort=low|medium|high|xhigh|max, default max when omitted. Thinking cannot be disabled: none and thinking.type=disabled return 400, so none is intentionally not mapped."
+        },
+        {
+          "models": { "contains": ["minimax-m3.1"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "notes": "MiniMax official OpenAI-compatible Chat Completions (api.minimax.io/v1, api.minimaxi.com/v1), MiniMax-M3.1-Flash-Preview. Top-level reasoning_effort=low|medium|high|xhigh|max, default max when omitted. Thinking cannot be disabled: none and thinking.type=disabled return 400, so none is intentionally not mapped. Must be listed before the generic minimax-m3 rule below."
+        },
+        {
+          "models": { "contains": ["minimax-m3"] },
+          "mode": "toggle",
+          "param": "extra_body.thinking.type",
+          "toggle": { "on": "adaptive", "off": "disabled" },
+          "notes": "MiniMax official Chat Completions, MiniMax-M3. Thinking is a toggle via thinking.type=adaptive|disabled (on by default when omitted); reasoning_effort does not tune M3 depth on this endpoint. M2.x models (M2, M2.1, M2.5, M2.7 and -highspeed) intentionally have no rule: thinking cannot be disabled and has no effort levels (thinking param is accepted but ignored). Not represented: the Responses API (reasoning.effort; M3 reasoning is off by default there) and the Anthropic-compatible endpoint."
+        }
+      ]
+    },
+    {
+      "id": "openrouter",
+      "hosts": ["openrouter.ai"],
+      "match_type": "suffix",
+      "rules": [
+        {
+          "param": "extra_body.reasoning.effort",
+          "values": { "none": "none", "minimal": "minimal", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh" },
+          "notes": "OpenRouter provider rule. Uses extra_body.reasoning.effort for the OpenAI-compatible Chat Completions interface."
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "hosts": ["ollama.com"],
+      "match_type": "suffix",
+      "rules": [
+        {
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "high" },
+          "notes": "Ollama Cloud. Top-level reasoning_effort=low|medium|high (minimal→low, xhigh→high). Split out from the former shared ollama_fireworks entry; not re-verified against Ollama docs."
+        }
+      ]
+    },
+    {
+      "id": "fireworks",
+      "hosts": ["api.fireworks.ai"],
+      "match_type": "suffix",
+      "rules": [
+        {
+          "models": { "contains": ["gpt-oss", "minimax-m2"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high" },
+          "notes": "Fireworks Chat Completions. GPT-OSS (Harmony) and MiniMax M2 accept only reasoning_effort=low|medium|high; none/false/integers are rejected with 400 (M2 reasoning is always on). none is intentionally not mapped, so it is skipped."
+        },
+        {
+          "models": { "contains": ["deepseek-v4", "kimi-k3"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "low", "low": "low", "medium": "high", "high": "high", "xhigh": "max", "max": "max" },
+          "notes": "Fireworks Chat Completions for DeepSeek V4 and Kimi K3. Native support for low|high|max. medium normalizes to high, xhigh normalizes to max."
+        },
+        {
+          "models": { "contains": ["deepseek-v4.1"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "low", "low": "low", "medium": "high", "high": "high", "xhigh": "high", "max": "high" },
+          "notes": "Fireworks Chat Completions for DeepSeek V4.1. Server-side maps medium, high, xhigh, max to high."
+        },
+        {
+          "models": { "contains": ["glm-5.2"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "high", "low": "high", "medium": "high", "high": "high", "xhigh": "max", "max": "max" },
+          "notes": "Fireworks Chat Completions for GLM 5.2. Native support focuses on high|max. Lower levels (low/medium) default/normalize to high, xhigh maps to max."
+        },
+        {
+          "models": { "contains": ["qwen3.8"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "low", "low": "low", "medium": "medium", "high": "xhigh", "xhigh": "xhigh", "max": "xhigh" },
+          "notes": "Fireworks Chat Completions for Qwen3.8. Maps low/medium/high+ requests to server token budgets (4096/16384/262144)."
+        },
+        {
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max" },
+          "notes": "Fireworks Chat Completions, generic fallback rule. Top-level reasoning_effort accepts low|medium|high|xhigh|max|none. Do not send together with the top-level thinking parameter. Verified against docs.fireworks.ai on 2026-10-12."
+        }
+      ]
+    },
+    {
+      "id": "nvidia_nim",
+      "hosts": ["integrate.api.nvidia.com", "api.nvidia.com"],
+      "match_type": "suffix",
+      "rules": [
+        {
+          "models": { "contains": ["deepseek-v4"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "high": "high", "max": "max" },
+          "notes": "NVIDIA NIM DeepSeek-V4-specific rule. Uses top-level reasoning_effort=none|high|max."
+        },
+        {
+          "models": { "contains": ["gpt-oss"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high" },
+          "notes": "NVIDIA NIM GPT-OSS-specific rule. Uses top-level reasoning_effort=low|medium|high."
+        },
+        {
+          "models": { "contains": ["deepseek-r1", "deepseek-v3", "deepseek-prover", "glm-5", "glm-4.7", "kimi-k2", "qwen3", "gemma-4"] },
+          "mode": "toggle",
+          "param": "extra_body.chat_template_kwargs.enable_thinking",
+          "toggle": { "on": true, "off": false },
+          "notes": "Generic NVIDIA NIM thinking-model rule for the listed DeepSeek, GLM, Kimi, Qwen and Gemma models. Uses extra_body.chat_template_kwargs.enable_thinking as a boolean toggle; a universal clear_thinking field is not sent since NVIDIA does not document one."
+        }
+      ]
+    },
+    {
+      "id": "aihubmix",
+      "hosts": ["aihubmix.com"],
+      "match_type": "suffix",
+      "rules": [
+        {
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "minimal", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh" },
+          "notes": "AIHubMix provider rule. Uses top-level reasoning_effort for its OpenAI-compatible Chat Completions interface."
+        }
+      ]
+    },
+    {
+      "id": "baai_tokenbay",
+      "hosts": ["api.b.ai", "api.tokenbay.com"],
+      "rules": [
+        {
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "high" },
+          "notes": "B.AI (api.b.ai) and TokenBay (api.tokenbay.com). Both use top-level reasoning_effort=low|medium|high with the same normalization (minimal→low, xhigh→high)."
+        }
+      ]
+    },
+    {
+      "id": "mistral",
+      "hosts": ["api.mistral.ai"],
+      "rules": [
+        {
+          "models": { "prefix": ["mistral-small-latest", "mistral-medium-3-5"] },
+          "param": "reasoning_effort",
+          "values": { "none": "none", "minimal": "none", "low": "none", "medium": "high", "high": "high", "xhigh": "high", "max": "high" },
+          "notes": "Mistral official adjustable reasoning, currently documented only for mistral-small-latest and mistral-medium-3-5. reasoning_effort=high or none."
+        }
+      ]
+    },
+    {
+      "id": "modelscope",
+      "hosts": ["api-inference.modelscope.ai", "api-inference.modelscope.cn"],
+      "rules": [
+        {
+          "models": { "contains": ["qwen4"] },
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "high", "high": "high", "xhigh": "xhigh", "max": "xhigh" },
+          "notes": "ModelScope Qwen4 rule (e.g. Qwen4-35B-A3B). Qwen4 reasoning_effort accepts only off|low|high|xhigh; minimal normalized to low, medium normalized to high, max mapped to xhigh (top documented level). Must precede the generic fallback below."
+        },
+        {
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high" },
+          "notes": "ModelScope hosted inference. Uses top-level reasoning_effort for supported Qwen3.x and other thinking models."
+        }
+      ]
+    },
+    {
+      "id": "freemodel",
+      "hosts": ["api.freemodel.dev", "api.ai-router.dev", "api.freetheai.xyz"],
+      "rules": [
+        {
+          "param": "reasoning.effort",
+          "values": { "minimal": "minimal", "low": "low", "medium": "medium", "high": "high", "xhigh": "high" },
+          "extra": { "reasoning.summary": "auto" },
+          "notes": "FreeModel/AI Router. Experimental OpenAI-style reasoning configuration for GPT-5 models on these endpoints."
+        }
+      ]
+    },
+    {
+      "id": "tokenlayer",
+      "hosts": ["api.tokenlayer.net"],
+      "rules": [
+        {
+          "param": "reasoning_effort",
+          "values": { "low": "low", "medium": "medium", "high": "high", "xhigh": "high" },
+          "extra": { "reasoning.summary": "auto" },
+          "notes": "TokenLayer. Experimental OpenAI-style reasoning configuration for supported GPT-5 models."
+        }
+      ]
+    },
+    {
+      "id": "hf_qwen38",
+      "hosts": ["g9hnto0u7lvbu837.us-east-2.aws.endpoints.huggingface.cloud"],
+      "rules": [
+        {
+          "param": "reasoning_effort",
+          "values": { "minimal": "low", "low": "low", "medium": "medium", "high": "xhigh", "xhigh": "xhigh" },
+          "notes": "Hugging Face endpoint-specific Qwen3.8-27B rule. OpenAI-compatible Chat Completions uses reasoning_effort=low|medium|xhigh. Scoped to this exact endpoint hostname only, not other Hugging Face endpoints."
+        }
+      ]
+    }
+  ]
+}
